@@ -1,0 +1,75 @@
+<div class="page">
+  <section class="card">
+    <h2>Formulario de Registro</h2>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form__grid">
+        <div class="field" [class.field--error]="isInvalid('id')">
+          <label class="field__label" for="id">ID</label>
+          <input class="field__input" id="id" type="text" formControlName="id" [disabled]="isEditMode()" />
+          <small class="field__error" *ngIf="hasError('id', 'required')">Este campo es requerido</small>
+          <small class="field__error" *ngIf="hasError('id', 'minlength')">Mínimo 3 caracteres</small>
+          <small class="field__error" *ngIf="hasError('id', 'maxlength')">Máximo 10 caracteres</small>
+          <small class="field__error" *ngIf="hasError('id', 'idTaken')">Id no válido</small>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('name')">
+          <label class="field__label" for="name">Nombre</label>
+          <input class="field__input" id="name" type="text" formControlName="name" />
+          <small class="field__error" *ngIf="hasError('name', 'required')">Este campo es requerido</small>
+          <small class="field__error" *ngIf="hasError('name', 'minlength')">Mínimo 5 caracteres</small>
+          <small class="field__error" *ngIf="hasError('name', 'maxlength')">Máximo 100 caracteres</small>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('description')">
+          <label class="field__label" for="description">Descripción</label>
+          <input class="field__input" id="description" type="text" formControlName="description" />
+          <small class="field__error" *ngIf="hasError('description', 'required')">Este campo es requerido</small>
+          <small class="field__error" *ngIf="hasError('description', 'minlength')">Mínimo 10 caracteres</small>
+          <small class="field__error" *ngIf="hasError('description', 'maxlength')">Máximo 200 caracteres</small>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('logo')">
+          <label class="field__label" for="logo">Logo</label>
+          <input class="field__input" id="logo" type="text" formControlName="logo" />
+          <small class="field__error" *ngIf="hasError('logo', 'required')">Este campo es requerido</small>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('dateRelease')">
+          <label class="field__label" for="dateRelease">Fecha Liberación</label>
+          <input class="field__input" id="dateRelease" type="date" formControlName="dateRelease" />
+          <small class="field__error" *ngIf="hasError('dateRelease', 'required')">Este campo es requerido</small>
+          <small class="field__error" *ngIf="hasError('dateRelease', 'releaseInPast')">
+            La fecha debe ser igual o mayor a hoy
+          </small>
+        </div>
+
+        <div class="field" [class.field--error]="isInvalid('dateRevision')">
+          <label class="field__label" for="dateRevision">Fecha Revisión</label>
+          <input
+            class="field__input"
+            id="dateRevision"
+            type="date"
+            formControlName="dateRevision"
+            readonly
+          />
+          <small class="field__error" *ngIf="hasError('dateRevision', 'required')">Este campo es requerido</small>
+          <small class="field__error" *ngIf="hasError('dateRevision', 'revisionMismatch')">
+            Debe ser un año posterior a la liberación
+          </small>
+        </div>
+      </div>
+
+      <p class="form__error-message" *ngIf="error()">{{ error() }}</p>
+
+      <div class="form__actions">
+        <button class="btn btn--secondary" type="button" (click)="onReset()">
+          Reiniciar
+        </button>
+        <button class="btn btn--primary" type="submit" [disabled]="loading()">
+          {{ submitLabel() }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

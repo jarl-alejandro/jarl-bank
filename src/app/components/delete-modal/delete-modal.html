@@ -1,0 +1,17 @@
+<div class="modal" *ngIf="show">
+  <div class="modal__overlay" (click)="close.emit()"></div>
+  <div class="modal__content">
+    <p>
+      ¿Estas seguro de eliminar el producto
+      <strong>{{ productName }}</strong>?
+    </p>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="button" (click)="close.emit()">
+        Cancelar
+      </button>
+      <button class="btn btn--primary" type="button" (click)="confirm.emit()">
+        Eliminar
+      </button>
+    </div>
+  </div>
+</div>

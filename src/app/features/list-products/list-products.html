@@ -1,0 +1,133 @@
+<div class="page">
+  <section class="card">
+    <div class="card__header">
+      <input
+        type="text"
+        class="card__search-input"
+        placeholder="Buscar..."
+        (input)="onSearch($event)"
+      />
+      <a class="btn btn--primary" routerLink="/form-product">Agregar</a>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="products-table">
+        <thead class="products-table__head">
+          <tr class="products-table__row">
+            <th class="products-table__cell products-table__cell--header">Logo</th>
+            <th class="products-table__cell products-table__cell--header">Nombre del producto</th>
+            <th class="products-table__cell products-table__cell--header">
+              Descripción
+              <span class="info-icon" aria-label="Información">i</span>
+            </th>
+            <th class="products-table__cell products-table__cell--header">
+              Fecha de liberación
+              <span class="info-icon" aria-label="Información">i</span>
+            </th>
+            <th class="products-table__cell products-table__cell--header">
+              Fecha de reestructuración
+              <span class="info-icon" aria-label="Información">i</span>
+            </th>
+            <th class="products-table__cell products-table__cell--header" aria-hidden="true"></th>
+          </tr>
+        </thead>
+        <tbody class="products-table__body">
+          <ng-container *ngIf="!loading(); else loadingRows">
+            <tr class="products-table__row" *ngFor="let product of displayedProducts(); trackBy: trackById">
+              <td class="products-table__cell">
+                <div class="logo">
+                  <img class="logo__img" [src]="product.logo" [alt]="product.name" />
+                </div>
+              </td>
+              <td class="products-table__cell">
+                <span class="products-table__label">Nombre</span>
+                {{ product.name }}
+              </td>
+              <td class="products-table__cell products-table__cell--muted">
+                <span class="products-table__label">Descripción</span>
+                {{ product.description }}
+              </td>
+              <td class="products-table__cell">
+                <span class="products-table__label">Fecha de liberación</span>
+                {{ formatDate(product.dateRelease) }}
+              </td>
+              <td class="products-table__cell">
+                <span class="products-table__label">Fecha de reestructuración</span>
+                {{ formatDate(product.dateRevision) }}
+              </td>
+              <td class="products-table__cell products-table__cell--menu">
+                <div class="menu">
+                  <button
+                    type="button"
+                    class="menu__trigger"
+                    aria-label="Opciones"
+                    (click)="toggleMenu(product.id, $event)"
+                  >
+                    ⋮
+                  </button>
+                  <div class="menu__dropdown" *ngIf="openMenuId() === product.id">
+                    <a class="menu__item" [routerLink]="['/form-product', product.id]">Editar</a>
+                    <button class="menu__item" type="button" (click)="openDeleteModal(product, $event)">
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr class="products-table__row products-table__row--empty" *ngIf="!displayedProducts().length">
+              <td colspan="6" class="products-table__cell products-table__cell--empty">
+                No hay productos para mostrar.
+              </td>
+            </tr>
+            <tr class="products-table__row products-table__row--empty" *ngIf="error()">
+              <td colspan="6" class="products-table__cell products-table__cell--empty products-table__cell--error">
+                {{ error() }}
+              </td>
+            </tr>
+          </ng-container>
+          <ng-template #loadingRows>
+            <tr
+              class="products-table__row products-table__row--skeleton"
+              *ngFor="let _ of skeletonRows(); trackBy: trackByIndex"
+            >
+              <td class="products-table__cell">
+                <div class="skeleton skeleton--circle"></div>
+              </td>
+              <td class="products-table__cell">
+                <div class="skeleton skeleton--line"></div>
+              </td>
+              <td class="products-table__cell">
+                <div class="skeleton skeleton--line"></div>
+              </td>
+              <td class="products-table__cell">
+                <div class="skeleton skeleton--line"></div>
+              </td>
+              <td class="products-table__cell">
+                <div class="skeleton skeleton--line"></div>
+              </td>
+              <td class="products-table__cell products-table__cell--menu">
+                <div class="skeleton skeleton--dot"></div>
+              </td>
+            </tr>
+          </ng-template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card__footer">
+      <span>{{ resultsCount() }} Resultados</span>
+      <select class="card__page-size" [value]="pageSize()" (change)="onPageSizeChange($event)">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+    </div>
+  </section>
+
+  <app-delete-modal
+    [show]="showDeleteModal()"
+    [productName]="productToDelete()?.name ?? null"
+    (close)="closeDeleteModal()"
+    (confirm)="confirmDelete()"
+  ></app-delete-modal>
+</div>
